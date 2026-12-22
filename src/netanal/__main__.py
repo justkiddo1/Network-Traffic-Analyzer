@@ -11,7 +11,7 @@ from netanal.stats import summarize
 
 
 def tap(records, detector):
-    """Let the detector see every packet while still allowing a single pass."""
+    """Cho detector xem từng gói khi nó đi qua, để chỉ phải đọc file một lần."""
     for r in records:
         detector.feed(r)
         yield r
@@ -19,15 +19,8 @@ def tap(records, detector):
 
 def print_alert(a) -> None:
     hours = (a.last_ts - a.first_ts) / 3600
-    ports = ",".join(str(p) for p, _ in a.top_ports[:3]) or "-"
-    dsts = ",".join(ip for ip, _ in a.top_dsts[:2]) or "-"
-    print(
-        f"  {a.rule_id:20s} {a.src:16s} "
-        f"{a.distinct_targets:6d} targets  {a.syn_count:6d} SYN  "
-        f"{hours:6.2f}h  {a.severity:6s}  "
-        f"open={a.open_count} closed={a.closed_count} unknown={a.unknown_count}  "
-        f"ports=[{ports}]  dsts=[{dsts}]"
-    )
+    print(f"  {a.rule_id:20s} {a.src:16s} {a.distinct_targets:6d} targets "
+          f"{a.syn_count:6d} SYN {hours:7.2f} h  {a.severity}")
 
 
 def print_console(s, alerts, detect: bool) -> None:
@@ -44,34 +37,30 @@ def print_console(s, alerts, detect: bool) -> None:
     high = [a for a in alerts if a.severity == "high"]
     rest = [a for a in alerts if a.severity != "high"]
     print(f"Port scan alerts: {dict(Counter(a.rule_id for a in alerts))}")
-    print("High severity (all):")
+    print("Muc high (tat ca):")
     for a in high:
         print_alert(a)
-    print("Other severity (8 closest to threshold):")
-    for a in rest[-8:]:
+    print("Muc con lai, 8 nguon gan nguong nhat:")
+    for a in rest[-8:]:        # alerts đã xếp giảm dần theo số đích
         print_alert(a)
-    print("/24 networks with 2+ alerted sources:")
+    print("Mang /24 co tu 2 nguon bi bao dong tro len:")
     for subnet, n in group_by_subnet24(alerts):
         if n >= 2:
-            print(f"  {subnet:18s} {n} sources")
+            print(f"  {subnet:18s} {n} nguon")
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="netanal")
     ap.add_argument("pcap")
-    ap.add_argument("--limit", type=int, help="read only the first N IP packets")
-    ap.add_argument("--detect", action="store_true", help="run port-scan detector (console mode)")
-    ap.add_argument(
-        "-f", "--format",
-        choices=["console", "json", "ndjson"],
-        default="console",
-        help="json and ndjson automatically run the detector",
-    )
-    ap.add_argument("-o", "--output", help="write json/ndjson to a file instead of stdout")
+    ap.add_argument("--limit", type=int, help="chỉ đọc N gói IP đầu tiên")
+    ap.add_argument("--detect", action="store_true", help="chạy detector port scan (chế độ console)")
+    ap.add_argument("-f", "--format", choices=["console", "json", "ndjson"], default="console",
+                    help="json và ndjson tự động chạy detector")
+    ap.add_argument("-o", "--output", help="ghi json/ndjson ra file thay vì in ra màn hình")
     args = ap.parse_args(argv)
 
     if args.output and args.format == "console":
-        ap.error("-o is only valid with -f json or -f ndjson")
+        ap.error("-o chỉ dùng được với -f json hoặc -f ndjson")
 
     path = Path(args.pcap)
     if not path.is_file():
