@@ -6,3 +6,4 @@ __pycache__/
 # pcap có thể rất lớn hoặc chứa mẫu độc hại, không commit
 data/*.pcap
 data/*.pcapng
+out/
