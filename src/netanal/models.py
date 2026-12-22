@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class PacketRecord:
@@ -23,3 +23,5 @@ class Alert:
     syn_count: int
     severity: str
     mitre: str = "T1595"
+    sample_targets: tuple[str, ...] = field(default_factory=tuple) # Mẫu các target đã quét (tối đa ~20) để analyst xem ngay trong alert
+    scan_type: str = "syn" # Loại scan phát hiện được: "syn" | "fin" | "null" | "xmas" | "udp" | "mixed"

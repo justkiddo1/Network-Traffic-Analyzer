@@ -188,4 +188,4 @@ netanal-lab/
 
 ## Data
 
-Capture files are not committed. The sample used for development is `[add the source / download link of the pcap here]`. Capture files can contain malicious traffic: open them in a virtual machine or in Wireshark only.
+Capture files are not committed. The sample used for development is `[https://www.malware-traffic-analysis.net/]`. Capture files can contain malicious traffic: open them in a virtual machine or in Wireshark only.

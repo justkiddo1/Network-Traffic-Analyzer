@@ -6,9 +6,17 @@ from netanal.stats import summarize
 
 
 def make_alert(src="1.2.3.4", severity="high"):
-    return Alert(rule_id="port_scan_burst", src=src,
-                 first_ts=1_700_000_000.0, last_ts=1_700_000_060.0,
-                 distinct_targets=150, syn_count=160, severity=severity)
+    return Alert(
+        rule_id="port_scan_burst",
+        src=src,
+        first_ts=1_700_000_000.0,
+        last_ts=1_700_000_060.0,
+        distinct_targets=150,
+        syn_count=160,
+        severity=severity,
+        sample_targets=("10.0.0.1:80", "10.0.0.1:443", "10.0.0.2:22"),
+        scan_type="syn",
+    )
 
 
 def test_alert_to_dict_fields():
@@ -20,6 +28,9 @@ def test_alert_to_dict_fields():
     assert d["distinct_targets"] == 150
     assert d["mitre_technique"] == "T1595"
     assert "source_file" not in d
+    # --- MỚI ---
+    assert d["scan_type"] == "syn"
+    assert d["sample_targets"] == ["10.0.0.1:80", "10.0.0.1:443", "10.0.0.2:22"]
 
 
 def test_render_json_structure():
@@ -32,6 +43,9 @@ def test_render_json_structure():
     assert data["alerts_total"] == 2
     assert data["alerts_by_rule"] == {"port_scan_burst": 2}
     assert len(data["alerts"]) == 2
+    # --- MỚI ---
+    assert data["alerts"][0]["scan_type"] == "syn"
+    assert "sample_targets" in data["alerts"][0]
 
 
 def test_ndjson_one_object_per_line():

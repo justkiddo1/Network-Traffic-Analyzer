@@ -20,6 +20,8 @@ def alert_to_dict(a: Alert, source_file: str | None = None) -> dict:
         "distinct_targets": a.distinct_targets, # số cặp (IP đích, cổng đích) khác nhau
         "syn_count": a.syn_count,
         "mitre_technique": a.mitre,
+        "scan_type": a.scan_type,
+        "sample_targets": list(a.sample_targets),
     }
     if source_file is not None:
         d["source_file"] = source_file
