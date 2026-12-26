@@ -82,6 +82,7 @@ class PortScanDetector:
     def __init__(self,config: PortScanConfig | None = None) -> None:
         self.config = config or PortScanConfig()
         self._sources: dict[str, _SourceState] = {}
+        self._udp_seen: set = set()
 
     def _should_count(self, scan_type: str) -> bool:
         cfg = self.config
@@ -94,6 +95,10 @@ class PortScanDetector:
         }.get(scan_type, False)
 
     def feed(self, r: PacketRecord) -> None:
+        if r.proto == "UDP":
+            if(r.dst, r.dport, r.src, r.sport) in self._udp_seen:
+                return # gói trả lời
+        self._udp_seen.add((r.src, r.sport, r.dst, r.dport))
         scan_type = classify_scan(r)
         if scan_type is None or not self._should_count(scan_type):
             return
@@ -145,7 +150,7 @@ class PortScanDetector:
 
             alerts.append(Alert(
                 rule_id=rule, src=src, first_ts=st.first_ts, last_ts=st.last_ts,
-                distinct_targets=len(st.targets), syn_count=st.probe_count,
+                distinct_targets=len(st.targets), probe_count=st.probe_count,
                 severity=severity, sample_targets=tuple(st.sample), scan_type= scan_type
             )) 
         alerts.sort(key=lambda a: a.distinct_targets, reverse=True)

@@ -25,7 +25,7 @@ def print_alert(a) -> None:
         samples += ", ..."
     print(
         f"  {a.rule_id:22s} {a.src:16s} "
-        f"{a.distinct_targets:6d} targets  {a.syn_count:6d} probes  "
+        f"{a.distinct_targets:6d} targets  {a.probe_count:6d} probes  "
         f"{hours:7.2f} h  {a.severity:6s}  [{a.scan_type}]"
     )
     if samples:
@@ -49,7 +49,7 @@ def print_console(s, alerts, detect: bool) -> None:
     print("High severity (all):")
     for a in high:
         print_alert(a)
-    print("Orther severity (closest to threshold, up to 8):")
+    print("Other severity (closest to threshold, up to 8):")
     for a in rest[-8:]:        # alerts đã xếp giảm dần theo số đích
         print_alert(a)
     print("Subnets /24 with >= 2 alerted sources:")

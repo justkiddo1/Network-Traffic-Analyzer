@@ -20,7 +20,7 @@ class Alert:
     first_ts: float
     last_ts: float
     distinct_targets: int
-    syn_count: int
+    probe_count: int
     severity: str
     mitre: str = "T1595"
     sample_targets: tuple[str, ...] = field(default_factory=tuple) # Mẫu các target đã quét (tối đa ~20) để analyst xem ngay trong alert

@@ -16,7 +16,7 @@ def test_fast_scan_detected():
     assert len(alerts) == 1
     a = alerts[0]
     assert (a.rule_id, a.src, a.severity) == ("port_scan_burst", "1.1.1.1", "high")
-    assert (a.distinct_targets, a.syn_count) == (150, 150)
+    assert (a.distinct_targets, a.probe_count) == (150, 150)
 
 
 def test_slow_scan_detected_as_slow():
@@ -56,7 +56,7 @@ def test_thresholds_are_configurable():
 def test_group_by_subnet24_counts_sources_per_network():
     def alert(src):
         return Alert(rule_id="port_scan_cumulative", src=src, first_ts=0, last_ts=1,
-                     distinct_targets=100, syn_count=100, severity="medium")
+                     distinct_targets=100, probe_count=100, severity="medium")
 
     alerts = [alert("85.217.140.4"), alert("85.217.140.5"), alert("1.2.3.4")]
     assert group_by_subnet24(alerts) == [("85.217.140.0/24", 2), ("1.2.3.0/24", 1)]
@@ -111,3 +111,14 @@ def test_sample_targets_limited():
     alerts = detect_port_scans(recs, cfg)
     assert len(alerts) == 1
     assert len(alerts[0].sample_targets) == 5
+
+def test_udp_replies_not_flagged():
+    recs = []
+    for i in range(150):
+        c = f"20.0.0.{i}"
+        recs.append(PacketRecord(ts=i, src=c, dst=SERVER, proto="UDP",
+                                 length=54, sport=50000, dport=443))
+        recs.append(PacketRecord(ts=i + 0.1, src=SERVER, dst=c, proto="UDP",
+                                 length=54, sport=443, dport=50000))
+    assert detect_port_scans(recs) == []
+

@@ -12,7 +12,7 @@ def make_alert(src="1.2.3.4", severity="high"):
         first_ts=1_700_000_000.0,
         last_ts=1_700_000_060.0,
         distinct_targets=150,
-        syn_count=160,
+        probe_count=160,
         severity=severity,
         sample_targets=("10.0.0.1:80", "10.0.0.1:443", "10.0.0.2:22"),
         scan_type="syn",
